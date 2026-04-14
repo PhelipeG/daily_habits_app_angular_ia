@@ -1,0 +1,551 @@
+/* Varredura explícita: classes em templates inline (.ts) precisam estar nos caminhos do Tailwind v4. */
+@import 'tailwindcss';
+
+@source './app/**/*.ts';
+@source './index.html';
+
+@theme {
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --color-surface: oklch(0.985 0.004 280);
+  --color-ink: oklch(0.21 0.04 280);
+  --color-muted: oklch(0.52 0.03 280);
+  --color-accent: oklch(0.55 0.22 280);
+  --color-accent-foreground: oklch(0.99 0.01 280);
+}
+
+/* Evita @apply no global: o pipeline do Angular às vezes não expande @apply no entry CSS. */
+body {
+  min-height: 100dvh;
+  background-color: var(--color-slate-50);
+  font-family: var(--font-sans);
+  color: var(--color-slate-900);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root {
+  --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes soft-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes onboarding-glow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) scale(1.06);
+    opacity: 0.35;
+  }
+}
+
+@keyframes onboarding-bar {
+  0%,
+  100% {
+    transform: scaleY(0.42);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes float-orb {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.24;
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.06);
+    opacity: 0.34;
+  }
+}
+
+.motion-enter {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.985);
+  animation: enter-up var(--enter-duration, 560ms) var(--motion-ease-standard) both;
+  animation-delay: var(--enter-delay, 0ms);
+  will-change: transform, opacity;
+}
+
+.motion-enter-fast {
+  --enter-duration: 360ms;
+}
+
+.lift-surface {
+  transition:
+    transform 220ms var(--motion-ease-standard),
+    box-shadow 220ms var(--motion-ease-standard),
+    border-color 220ms var(--motion-ease-standard),
+    background-color 220ms var(--motion-ease-standard);
+}
+
+.lift-surface:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+.lift-surface:active {
+  transform: translate3d(0, 0, 0) scale(0.99);
+}
+
+.progress-smooth {
+  transition:
+    width 760ms var(--motion-ease-standard),
+    background-color 220ms var(--motion-ease-standard);
+  will-change: width;
+}
+
+.toggle-pop[aria-pressed='true'] .toggle-pop-icon {
+  animation: soft-pop 260ms var(--motion-ease-emphasis) both;
+}
+
+.onboarding-root {
+  position: relative;
+  min-height: 100dvh;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: clamp(0.5rem, 1.4vw, 1rem);
+  background:
+    radial-gradient(
+      1200px 540px at -16% -20%,
+      color-mix(in oklab, var(--color-violet-200) 55%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      920px 460px at 120% 120%,
+      color-mix(in oklab, var(--color-sky-200) 50%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(180deg, var(--color-slate-50), white 45%);
+}
+
+.onboarding-shell {
+  position: relative;
+  width: min(680px, 100%);
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  border: 1px solid color-mix(in oklab, var(--color-slate-300) 72%, transparent);
+  background: color-mix(in oklab, white 96%, var(--color-violet-50) 4%);
+  box-shadow:
+    0 28px 80px -40px color-mix(in oklab, var(--color-violet-900) 35%, transparent),
+    0 10px 30px -24px color-mix(in oklab, var(--color-slate-900) 45%, transparent);
+  padding: clamp(0.8rem, 1.6vw, 1.25rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.onboarding-aura-wrap {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+
+.onboarding-aura {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(24px);
+  animation: onboarding-glow 8.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.onboarding-aura-left {
+  left: -44px;
+  top: -36px;
+  height: 170px;
+  width: 170px;
+  background: color-mix(in oklab, var(--color-violet-300) 62%, transparent);
+}
+
+.onboarding-aura-right {
+  right: -34px;
+  bottom: -44px;
+  height: 150px;
+  width: 150px;
+  animation-delay: 1.6s;
+  background: color-mix(in oklab, var(--color-sky-300) 60%, transparent);
+}
+
+.onboarding-header {
+  position: relative;
+  text-align: center;
+}
+
+.onboarding-kicker {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-violet-700);
+}
+
+.onboarding-title {
+  margin: 0.42rem 0 0;
+  font-size: clamp(1.2rem, 2.6vw, 1.7rem);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-slate-900);
+}
+
+.onboarding-subtitle {
+  margin: 0.58rem auto 0;
+  max-width: 50ch;
+  font-size: 0.87rem;
+  color: var(--color-slate-600);
+}
+
+.onboarding-screen {
+  position: relative;
+  border-radius: 1.25rem;
+  border: 1px solid color-mix(in oklab, var(--color-slate-200) 82%, transparent);
+  background: color-mix(in oklab, white 94%, var(--color-violet-50) 6%);
+  padding: clamp(0.85rem, 1.8vw, 1.2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.58rem;
+  text-align: center;
+}
+
+.onboarding-counter {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-slate-500);
+}
+
+.onboarding-visual {
+  margin-top: 0.35rem;
+  height: 72px;
+  width: min(238px, 100%);
+  border-radius: 0.95rem;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  background: linear-gradient(
+    150deg,
+    color-mix(in oklab, var(--color-slate-200) 52%, transparent),
+    color-mix(in oklab, var(--color-slate-100) 72%, transparent)
+  );
+}
+
+.onboarding-visual span {
+  border-radius: 0.72rem;
+  background: color-mix(in oklab, var(--color-violet-400) 58%, white);
+  transform-origin: bottom;
+  animation: onboarding-bar 2.6s ease-in-out infinite;
+}
+
+.onboarding-visual span:nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.onboarding-visual span:nth-child(2) {
+  animation-delay: 180ms;
+}
+
+.onboarding-visual span:nth-child(3) {
+  animation-delay: 340ms;
+}
+
+.onboarding-visual-create span {
+  background: color-mix(in oklab, var(--color-violet-400) 58%, white);
+}
+
+.onboarding-visual-check span {
+  background: color-mix(in oklab, var(--color-emerald-400) 60%, white);
+}
+
+.onboarding-visual-manage span {
+  background: color-mix(in oklab, var(--color-amber-400) 64%, white);
+}
+
+.onboarding-visual-chart span {
+  background: color-mix(in oklab, var(--color-sky-400) 62%, white);
+}
+
+.onboarding-phase-title {
+  margin: 0.4rem 0 0;
+  font-size: clamp(1.02rem, 2.3vw, 1.32rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--color-slate-900);
+}
+
+.onboarding-phase-description {
+  margin: 0;
+  max-width: 48ch;
+  font-size: 0.86rem;
+  color: var(--color-slate-600);
+}
+
+.onboarding-points {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  width: min(530px, 100%);
+  display: grid;
+  gap: 0.42rem;
+  text-align: left;
+}
+
+.onboarding-points li {
+  position: relative;
+  padding: 0.48rem 0.68rem 0.48rem 1.45rem;
+  border-radius: 0.7rem;
+  background: color-mix(in oklab, var(--color-violet-50) 40%, white);
+  color: var(--color-slate-700);
+  font-size: 0.82rem;
+}
+
+.onboarding-points li::before {
+  content: '';
+  position: absolute;
+  left: 0.7rem;
+  top: 0.87rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--color-violet-500) 76%, white);
+}
+
+.onboarding-dots {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.54rem;
+  padding-top: 0.15rem;
+}
+
+.onboarding-dot {
+  height: 0.58rem;
+  width: 0.58rem;
+  border: 0;
+  border-radius: 9999px;
+  cursor: pointer;
+  background: color-mix(in oklab, var(--color-slate-300) 84%, transparent);
+  transition:
+    width 200ms var(--motion-ease-standard),
+    background-color 200ms var(--motion-ease-standard),
+    transform 200ms var(--motion-ease-standard);
+}
+
+.onboarding-dot.is-active {
+  width: 1.9rem;
+  background: color-mix(in oklab, var(--color-violet-500) 84%, white);
+}
+
+.onboarding-dot:hover {
+  transform: translateY(-1px);
+}
+
+.onboarding-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.onboarding-btn {
+  border: 1px solid transparent;
+  border-radius: 0.72rem;
+  padding: 0.56rem 0.88rem;
+  min-width: 132px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 220ms var(--motion-ease-standard),
+    background-color 220ms var(--motion-ease-standard),
+    border-color 220ms var(--motion-ease-standard);
+}
+
+.onboarding-btn:hover {
+  transform: translate3d(0, -1px, 0);
+}
+
+.onboarding-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.onboarding-btn-muted {
+  border-color: color-mix(in oklab, var(--color-slate-300) 84%, transparent);
+  background: white;
+  color: var(--color-slate-700);
+}
+
+.onboarding-btn-muted:hover {
+  background: color-mix(in oklab, var(--color-slate-100) 80%, white);
+}
+
+.onboarding-btn-primary {
+  background: color-mix(in oklab, var(--color-violet-600) 92%, white);
+  color: white;
+}
+
+.onboarding-btn-primary:hover {
+  background: color-mix(in oklab, var(--color-violet-700) 90%, white);
+}
+
+.onboarding-skip {
+  position: relative;
+  text-align: center;
+}
+
+.onboarding-skip button {
+  border: 0;
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-slate-600);
+  cursor: pointer;
+  transition: color 180ms var(--motion-ease-standard);
+}
+
+.onboarding-skip button:hover {
+  color: var(--color-slate-900);
+}
+
+.header-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(18px);
+  animation: float-orb 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.header-orb-left {
+  left: -48px;
+  top: -34px;
+  height: 150px;
+  width: 150px;
+  background: color-mix(in oklab, var(--color-violet-300) 56%, transparent);
+}
+
+.header-orb-right {
+  right: -36px;
+  top: -28px;
+  height: 130px;
+  width: 130px;
+  animation-delay: 1.2s;
+  background: color-mix(in oklab, var(--color-sky-300) 54%, transparent);
+}
+
+@media (hover: none) {
+  .lift-surface:hover {
+    transform: none;
+  }
+
+  .onboarding-dot:hover,
+  .onboarding-btn:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .onboarding-shell {
+    border-radius: 1.25rem;
+    padding: 0.75rem;
+  }
+
+  .onboarding-actions {
+    flex-direction: column;
+  }
+
+  .onboarding-btn {
+    width: 100%;
+  }
+}
+
+@media (max-height: 760px) {
+  .onboarding-shell {
+    gap: 0.64rem;
+    padding: 0.72rem;
+  }
+
+  .onboarding-title {
+    font-size: 1.14rem;
+  }
+
+  .onboarding-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .onboarding-screen {
+    padding: 0.72rem;
+  }
+
+  .onboarding-visual {
+    height: 62px;
+    width: min(210px, 100%);
+  }
+
+  .onboarding-phase-description {
+    font-size: 0.8rem;
+  }
+
+  .onboarding-points li {
+    padding: 0.42rem 0.62rem 0.42rem 1.35rem;
+    font-size: 0.78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .motion-enter {
+    opacity: 1;
+    transform: none;
+  }
+
+  .onboarding-visual span {
+    animation: none;
+    transform: none;
+  }
+}
